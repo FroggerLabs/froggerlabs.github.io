@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FroggerLabs</title>
+<meta name="description" content="Device, kernel and vendor work that brings Android 17 custom ROMs to the Nothing Phone (4a), codename frogger.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Crect width=%27200%27 height=%27200%27 fill=%27%23000%27/%3E%3Cg fill=%27none%27 stroke=%27%23f2f2ee%27 stroke-width=%2710%27 stroke-linecap=%27round%27 stroke-dasharray=%270.1 17%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2788%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2760%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2732%27/%3E%3C/g%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2712%27 fill=%27%23ff2d36%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: black dot-matrix canvas, a ringed hero, then a stack of outlined panels. Red is used for exactly one dot per view. */
+:root {
+  --bg: #f1f1ee;
+  --panel: #ffffff;
+  --fg: #101012;
+  --muted: #666a70;
+  --line: #d2d2cd;
+  --dot: #c9c9c3;
+  --red: #d71920;
+  --ok: #17794a;
+  --warn: #946200;
+  --code: #e9e9e5;
+  --display: "DotGothic16", "Courier New", monospace;
+  --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000; --panel: #0e0e10; --fg: #f2f2ee; --muted: #8d9096; --line: #26272b; --dot: #2a2b2f;
+    --red: #ff2d36; --ok: #4cc38a; --warn: #e2b04a; --code: #17181b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #000000; --panel: #0e0e10; --fg: #f2f2ee; --muted: #8d9096; --line: #26272b; --dot: #2a2b2f;
+  --red: #ff2d36; --ok: #4cc38a; --warn: #e2b04a; --code: #17181b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+.label { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.hero { display: grid; grid-template-columns: 1fr 220px; gap: 24px; align-items: center; padding-top: 56px; }
+.hero > * { min-width: 0; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 11vw, 96px); line-height: .95; letter-spacing: .02em; margin: 14px 0 18px; text-transform: uppercase; }
+h1 span { display: block; }
+.lede { font-size: 18px; max-width: 46ch; margin: 0; text-wrap: pretty; }
+.rings { width: 100%; max-width: 220px; aspect-ratio: 1; justify-self: end; }
+.rings circle.r { fill: none; stroke: var(--fg); stroke-linecap: round; }
+.rings circle.d { fill: var(--red); }
+h2 { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 400; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fg); flex: none; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+.now { display: flex; flex-direction: column; gap: 14px; }
+.now h3 { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 5vw, 34px); line-height: 1.1; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; color: var(--muted); }
+.chip.hot { border-color: var(--red); color: var(--fg); }
+.notice { font-size: 14px; color: var(--muted); margin: 0; }
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.row > * { min-width: 0; }
+.row dt { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.row dd { margin: 0; overflow-wrap: anywhere; font-size: 15px; }
+.st { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 9px; border: 1px solid currentColor; border-radius: 999px; margin-right: 8px; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .no { color: var(--red); }
+.dl { display: grid; gap: 10px; }
+.dl div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 14px; font-size: 15px; }
+.dl span:last-child { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; }
+.cmd { position: relative; background: var(--code); border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; }
+.cmd pre { margin: 0; padding: 12px 70px 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+.cmd button { position: absolute; top: 8px; right: 8px; font: 400 12px var(--mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+code.i { font-family: var(--mono); font-size: .88em; background: var(--code); padding: 1px 6px; border-radius: 6px; }
+.repos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.repo { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); text-decoration: none; color: var(--fg); min-width: 0; }
+.repo:hover { border-color: var(--fg); }
+.repo b { font-family: var(--mono); font-weight: 400; font-size: 13px; overflow-wrap: anywhere; }
+.repo span { font-size: 13px; color: var(--muted); }
+a { color: var(--fg); text-underline-offset: 3px; }
+footer { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 22px; max-width: 70ch; }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; padding-top: 36px; }
+  .rings { justify-self: start; max-width: 170px; order: -1; }
+  .row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <div class="label">Custom ROMs · Nothing Phone (4a)</div>
+      <h1><span>Frogger</span><span>Labs</span></h1>
+      <p class="lede">Device, kernel and vendor work that brings Android 17 custom ROMs to the Nothing Phone (4a), codename frogger.</p>
+    </div>
+    <svg class="rings" viewBox="0 0 200 200" role="img" aria-label="Dotted rings with one red dot, like the Glyph interface">
+      <circle class="r" cx="100" cy="100" r="92" stroke-width="5" stroke-dasharray="0.1 11.5"/>
+      <circle class="r" cx="100" cy="100" r="70" stroke-width="5" stroke-dasharray="0.1 11.5"/>
+      <circle class="r" cx="100" cy="100" r="48" stroke-width="5" stroke-dasharray="0.1 11.5"/>
+      <circle class="r" cx="100" cy="100" r="26" stroke-width="5" stroke-dasharray="0.1 11.5"/>
+      <circle class="d" cx="100" cy="100" r="7"/>
+    </svg>
+  </header>
+
+  <section>
+    <h2>Now building</h2>
+    <div class="panel now">
+      <h3>crDroid 13.2 for the Nothing Phone (4a)</h3>
+      <div class="chips"><span class="chip hot">Unofficial</span><span class="chip">Android 17</span><span class="chip">branch 17.0</span><span class="chip">tested on A069</span></div>
+      <p class="notice">Not an official crDroid release. FroggerLabs is not affiliated with crDroid or with Nothing Technology Limited. Flashing wipes the phone and may void the warranty.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Status</h2>
+    <dl class="rows">
+      <div class="row"><dt>Boot</dt><dd><span class="st ok">works</span>Setup wizard completes</dd></div>
+      <div class="row"><dt>Wi-Fi, SIM, 5G</dt><dd><span class="st ok">works</span>Wi-Fi, SIM and mobile data including 5G. The hotspot works on 5 GHz</dd></div>
+      <div class="row"><dt>Bluetooth, GPS</dt><dd><span class="st ok">works</span></dd></div>
+      <div class="row"><dt>Audio, vibration</dt><dd><span class="st ok">works</span></dd></div>
+      <div class="row"><dt>Charging, battery</dt><dd><span class="st ok">works</span>Battery drain looks normal</dd></div>
+      <div class="row"><dt>NFC</dt><dd><span class="st ok">works</span></dd></div>
+      <div class="row"><dt>Fingerprint</dt><dd><span class="st ok">works</span>Enrollment with the Google Setup Wizard works, the button no longer covers the sensor icon</dd></div>
+      <div class="row"><dt>Glyph</dt><dd><span class="st ok">works</span>ParanoidGlyph and GlyphAdapter</dd></div>
+      <div class="row"><dt>Camera</dt><dd><span class="st ok">Aperture</span><span class="st ok">NTCamera</span>Aperture is the default camera, the stock Nothing Camera is installed next to it. Preview, lens switching and photos work in both</dd></div>
+      <div class="row"><dt>Calls</dt><dd><span class="st ok">works</span>VoLTE (HD voice) and VoWiFi (Wi-Fi calling)</dd></div>
+      <div class="row"><dt>Updating</dt><dd><span class="st ok">works</span>Dirty flash: sideload a newer zip from recovery without a reset. Sideload your GApps again afterwards</dd></div>
+      <div class="row"><dt>Widevine</dt><dd><span class="st no">L3</span>Unlocking the bootloader drops DRM from L1 to L3</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Downloads</h2>
+    <div class="dl">
+      <div><span><a href="https://github.com/FroggerLabs/crdroid/releases/tag/crDroid-13.2-20261208-2">crDroid 13.2 (Android 17), 2026-12-08 build 2, with Aperture</a></span><span>GitHub release, latest</span></div>
+      <div><span>ROM zip in two parts: <a href="https://github.com/FroggerLabs/crdroid/releases/download/crDroid-13.2-20261208-2/crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.001">.001</a> and <a href="https://github.com/FroggerLabs/crdroid/releases/download/crDroid-13.2-20261208-2/crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.002">.002</a></span><span>2.3 GB, join before flashing</span></div>
+      <div><span>Images: boot, vendor_boot, dtbo, recovery, vbmeta*, super_empty</span><span>in the same release</span></div>
+      <div><span><a href="https://github.com/FroggerLabs/crdroid/releases/download/crDroid-13.2-20261208-2/SHA256SUMS">SHA256SUMS</a></span><span>joined zip bdbc850e…d8639f</span></div>
+      <div><span><a href="https://github.com/FroggerLabs/crdroid/releases/tag/crDroid-13.2-20261208">Previous build (without Aperture)</a></span><span>2026-12-08, build 1</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <div class="panel">
+      <p style="margin-top:0">Clean flash from Nothing OS. Needs the latest Nothing OS 5.0 firmware (vendor blobs from Nothing OS 5.0, CQ2A.260522.002, patch level 2026-11-01). Back up first.</p>
+      <ol class="steps">
+        <li>Download the release and join the two ROM parts, then check the hash against SHA256SUMS. GitHub allows 2 GB per file, so the zip is split.
+          <div class="cmd"><pre>cat crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.001 crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.002 &gt; crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip
+# Windows: copy /b file.zip.001 + file.zip.002 file.zip
+sha256sum crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip</pre><button type="button">Copy</button></div></li>
+        <li>Unlock the bootloader. This erases all data.
+          <div class="cmd"><pre>adb reboot bootloader
+fastboot flashing unlock</pre><button type="button">Copy</button></div></li>
+        <li>Flash the images to both slots with explicit slot names. This bootloader fails on <code class="i">--slot=all</code>. After any failed command run <code class="i">fastboot reboot bootloader</code> before the next one, or every flash returns "Invalid argument size".
+          <div class="cmd"><pre>fastboot flash boot_a boot.img
+fastboot flash boot_b boot.img
+for p in vendor_boot dtbo recovery vbmeta vbmeta_system vbmeta_vendor; do
+  for s in a b; do fastboot flash ${p}_$s $p.img; done
+done</pre><button type="button">Copy</button></div></li>
+        <li>Clear the dynamic partition metadata in fastbootd.
+          <div class="cmd"><pre>fastboot reboot fastboot
+fastboot wipe-super super_empty.img</pre><button type="button">Copy</button></div></li>
+        <li>Boot to recovery, format data, then sideload the zip.
+          <div class="cmd"><pre>fastboot reboot recovery
+# in recovery: Factory data reset, then Apply update, Apply from ADB
+adb sideload crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip</pre><button type="button">Copy</button></div></li>
+        <li>Required: sideload NikGapps Omni (arm64, Android 17) right after the ROM zip, before the first reboot. Omni includes the Google Setup Wizard, which clears Factory Reset Protection after a reset. Do not use Core or Basic: without the wizard a phone that still had a Google account refuses to set a screen lock. Omni is the only package tested on this ROM.</li>
+        <li>Reboot to system. The first boot takes several minutes.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>Repositories</h2>
+    <div class="repos">
+      <a class="repo" href="https://github.com/FroggerLabs/crdroid"><b>crdroid</b><span>Local manifest for the crDroid tree</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/android_device_nothing_frogger"><b>android_device_nothing_frogger</b><span>Device tree, lineage_frogger</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/proprietary_vendor_nothing_frogger"><b>proprietary_vendor_nothing_frogger</b><span>Vendor blobs, stock camera and its HAL</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/android_hardware_nothing"><b>android_hardware_nothing</b><span>Nothing HALs and sepolicy</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/android_kernel_nothing_sm7635"><b>android_kernel_nothing_sm7635</b><span>Kernel</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/android_kernel_nothing_sm7635-modules"><b>…sm7635-modules</b><span>Kernel modules</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/android_kernel_nothing_sm7635-devicetrees"><b>…sm7635-devicetrees</b><span>Kernel devicetrees</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/packages_apps_ParanoidGlyph"><b>packages_apps_ParanoidGlyph</b><span>Glyph interface app</span></a>
+      <a class="repo" href="https://github.com/FroggerLabs/packages_apps_GlyphAdapter"><b>packages_apps_GlyphAdapter</b><span>Glyph adapter</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>Built on the LineageOS trees for frogger by <a href="https://github.com/FroggerSpace">FroggerSpace</a>, plus LineageOS and crDroid. The NFC detection fix, the stock camera policy and the media.offline approach come from <a href="https://github.com/justjoshin78/frogger-lineage">justjoshin78</a>, used with his permission. Nothing provides the kernel sources. Original copyright notices are kept.</span>
+    <span>Visual style is inspired by Nothing's dot-matrix look. This site is not made, endorsed or sponsored by Nothing. Report bugs with <code class="i">adb logcat -b all -d</code> attached.</span>
+  </footer>
+</main>
+
+<script>
+document.querySelectorAll('.cmd button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var pre = b.parentNode.querySelector('pre');
+    function done(ok) { b.textContent = ok ? 'Copied' : 'Select'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done(false);
+    }
+    try { navigator.clipboard.writeText(pre.textContent).then(function () { done(true); }, fallback); }
+    catch (e) { fallback(); }
+  });
+});
+</script>
+</body>
+</html>
