@@ -174,7 +174,7 @@ fastboot wipe-super super_empty.img</pre><button type="button">Copy</button></di
           <div class="cmd"><pre>fastboot reboot recovery
 # in recovery: Factory data reset, then Apply update, Apply from ADB
 adb sideload crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip</pre><button type="button">Copy</button></div></li>
-        <li>Required: sideload NikGapps Omni (arm64, Android 17) right after the ROM zip, before the first reboot. Omni includes the Google Setup Wizard, which clears Factory Reset Protection after a reset. Do not use Core or Basic: without the wizard a phone that still had a Google account refuses to set a screen lock. Omni is the only package tested on this ROM.</li>
+        <li>Required: sideload <a href="https://nikgapps.com/crdroid-official">NikGapps crDroid official</a> (arm64, Android 17) right after the ROM zip, before the first reboot. It includes the Google Setup Wizard, which clears Factory Reset Protection after a reset; without it a phone that still had a Google account refuses to set a screen lock. It is the official crDroid package and the one tested on this ROM.</li>
         <li>Reboot to system. The first boot takes several minutes.</li>
       </ol>
     </div>
