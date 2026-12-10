@@ -112,11 +112,11 @@ footer { display: flex; flex-direction: column; gap: 10px; color: var(--muted); 
   </header>
 
   <section>
-    <h2>Now building</h2>
+    <h2>Now maintained</h2>
     <div class="panel now">
       <h3>crDroid 13.2 for the Nothing Phone (4a)</h3>
-      <div class="chips"><span class="chip hot">Unofficial</span><span class="chip">Android 17</span><span class="chip">branch 17.0</span><span class="chip">tested on A069</span></div>
-      <p class="notice">Not an official crDroid release. FroggerLabs is not affiliated with crDroid or with Nothing Technology Limited. Flashing wipes the phone and may void the warranty.</p>
+      <div class="chips"><span class="chip hot">Official</span><span class="chip">Android 17</span><span class="chip">branch 17.0</span><span class="chip">tested on A069</span></div>
+      <p class="notice">Official crDroid device, maintained by FroggerLabs. FroggerLabs is not affiliated with Nothing Technology Limited. Flashing wipes the phone and may void the warranty.</p>
     </div>
   </section>
 
@@ -133,7 +133,7 @@ footer { display: flex; flex-direction: column; gap: 10px; color: var(--muted); 
       <div class="row"><dt>Glyph</dt><dd><span class="st ok">works</span>ParanoidGlyph and GlyphAdapter</dd></div>
       <div class="row"><dt>Camera</dt><dd><span class="st ok">Aperture</span><span class="st ok">NTCamera</span>Aperture is the default camera, the stock Nothing Camera is installed next to it. Preview, lens switching and photos work in both</dd></div>
       <div class="row"><dt>Calls</dt><dd><span class="st ok">works</span>VoLTE (HD voice) and VoWiFi (Wi-Fi calling)</dd></div>
-      <div class="row"><dt>Updating</dt><dd><span class="st ok">works</span>Dirty flash: sideload a newer zip from recovery without a reset. Sideload your GApps again afterwards</dd></div>
+      <div class="row"><dt>Updating</dt><dd><span class="st ok">works</span>Official builds update from recovery or the built-in Updater. Coming from the earlier unofficial builds needs a clean flash (different signing keys)</dd></div>
       <div class="row"><dt>Widevine</dt><dd><span class="st no">L3</span>Unlocking the bootloader drops DRM from L1 to L3</dd></div>
     </dl>
   </section>
@@ -141,11 +141,9 @@ footer { display: flex; flex-direction: column; gap: 10px; color: var(--muted); 
   <section>
     <h2>Downloads</h2>
     <div class="dl">
-      <div><span><a href="https://github.com/FroggerLabs/crdroid/releases/tag/crDroid-13.2-20261208-2">crDroid 13.2 (Android 17), 2026-12-08 build 2, with Aperture</a></span><span>GitHub release, latest</span></div>
-      <div><span>ROM zip in two parts: <a href="https://github.com/FroggerLabs/crdroid/releases/download/crDroid-13.2-20261208-2/crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.001">.001</a> and <a href="https://github.com/FroggerLabs/crdroid/releases/download/crDroid-13.2-20261208-2/crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.002">.002</a></span><span>2.3 GB, join before flashing</span></div>
-      <div><span>Images: boot, vendor_boot, dtbo, recovery, vbmeta*, super_empty</span><span>in the same release</span></div>
-      <div><span><a href="https://github.com/FroggerLabs/crdroid/releases/download/crDroid-13.2-20261208-2/SHA256SUMS">SHA256SUMS</a></span><span>joined zip bdbc850e…d8639f</span></div>
-      <div><span><a href="https://github.com/FroggerLabs/crdroid/releases/tag/crDroid-13.2-20261208">Previous build (without Aperture)</a></span><span>2026-12-08, build 1</span></div>
+      <div><span><a href="https://crdroid.net/frogger">crDroid 13.x for the Nothing Phone (4a)</a></span><span>crdroid.net, latest build</span></div>
+      <div><span><a href="https://crdroid.net/frogger/13#changelog">Changelog</a></span><span>per build</span></div>
+      <div><span><a href="https://crdroid.net/frogger/13/support">Support group</a></span><span>Telegram</span></div>
     </div>
   </section>
 
@@ -153,45 +151,21 @@ footer { display: flex; flex-direction: column; gap: 10px; color: var(--muted); 
     <h2>Install</h2>
     <div class="panel">
       <p style="margin-top:0">Clean flash from Nothing OS. Needs the latest Nothing OS 5.0 firmware (vendor blobs from Nothing OS 5.0, CQ2A.260522.002, patch level 2026-11-01). Back up first.</p>
-      <ol class="steps">
-        <li>Download the release and join the two ROM parts, then check the hash against SHA256SUMS. GitHub allows 2 GB per file, so the zip is split.
-          <div class="cmd"><pre>cat crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.001 crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip.002 &gt; crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip
-# Windows: copy /b file.zip.001 + file.zip.002 file.zip
-sha256sum crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip</pre><button type="button">Copy</button></div></li>
-        <li>Unlock the bootloader. This erases all data.
-          <div class="cmd"><pre>adb reboot bootloader
-fastboot flashing unlock</pre><button type="button">Copy</button></div></li>
-        <li>Flash the images to both slots with explicit slot names. This bootloader fails on <code class="i">--slot=all</code>. After any failed command run <code class="i">fastboot reboot bootloader</code> before the next one, or every flash returns "Invalid argument size".
-          <div class="cmd"><pre>fastboot flash boot_a boot.img
-fastboot flash boot_b boot.img
-for p in vendor_boot dtbo recovery vbmeta vbmeta_system vbmeta_vendor; do
-  for s in a b; do fastboot flash ${p}_$s $p.img; done
-done</pre><button type="button">Copy</button></div></li>
-        <li>Clear the dynamic partition metadata in fastbootd.
-          <div class="cmd"><pre>fastboot reboot fastboot
-fastboot wipe-super super_empty.img</pre><button type="button">Copy</button></div></li>
-        <li>Boot to recovery, format data, then sideload the zip.
-          <div class="cmd"><pre>fastboot reboot recovery
-# in recovery: Factory data reset, then Apply update, Apply from ADB
-adb sideload crDroidAndroid-17.0-20261208-2-frogger-v13.2.zip</pre><button type="button">Copy</button></div></li>
-        <li>Required: sideload <a href="https://nikgapps.com/crdroid-official">NikGapps crDroid official</a> (arm64, Android 17) right after the ROM zip, before the first reboot. It includes the Google Setup Wizard, which clears Factory Reset Protection after a reset; without it a phone that still had a Google account refuses to set a screen lock. It is the official crDroid package and the one tested on this ROM.</li>
-        <li>Reboot to system. The first boot takes several minutes.</li>
-      </ol>
+      <p>Step by step instructions are on the device page: <a href="https://crdroid.net/frogger/13/install">crdroid.net/frogger/13/install</a>. Gapps are optional, use the <a href="https://nikgapps.com/crdroid-official">NikGapps crDroid official</a> package.</p>
     </div>
   </section>
 
   <section>
     <h2>Repositories</h2>
     <div class="repos">
-      <a class="repo" href="https://github.com/FroggerLabs/crdroid"><b>crdroid</b><span>Local manifest for the crDroid tree</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/android_device_nothing_frogger"><b>android_device_nothing_frogger</b><span>Device tree, lineage_frogger</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/proprietary_vendor_nothing_frogger"><b>proprietary_vendor_nothing_frogger</b><span>Vendor blobs, stock camera and its HAL</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/android_hardware_nothing"><b>android_hardware_nothing</b><span>Nothing HALs and sepolicy</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/android_kernel_nothing_sm7635"><b>android_kernel_nothing_sm7635</b><span>Kernel</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/android_kernel_nothing_sm7635-modules"><b>…sm7635-modules</b><span>Kernel modules</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/android_kernel_nothing_sm7635-devicetrees"><b>…sm7635-devicetrees</b><span>Kernel devicetrees</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/packages_apps_ParanoidGlyph"><b>packages_apps_ParanoidGlyph</b><span>Glyph interface app</span></a>
-      <a class="repo" href="https://github.com/FroggerLabs/packages_apps_GlyphAdapter"><b>packages_apps_GlyphAdapter</b><span>Glyph adapter</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_device_nothing_frogger"><b>android_device_nothing_frogger</b><span>Device tree, lineage_frogger</span></a>
+      <a class="repo" href="https://gitlab.com/crdroidandroid/proprietary_vendor_nothing_frogger"><b>proprietary_vendor_nothing_frogger</b><span>Vendor blobs, stock camera and its HAL (GitLab)</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_hardware_nothing/tree/17.0-frogger"><b>android_hardware_nothing</b><span>Nothing HALs and sepolicy, branch 17.0-frogger</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_kernel_nothing_sm7635"><b>android_kernel_nothing_sm7635</b><span>Kernel</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_kernel_nothing_sm7635-modules"><b>…sm7635-modules</b><span>Kernel modules</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_kernel_nothing_sm7635-devicetrees"><b>…sm7635-devicetrees</b><span>Kernel devicetrees</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_packages_apps_ParanoidGlyph"><b>packages_apps_ParanoidGlyph</b><span>Glyph interface app</span></a>
+      <a class="repo" href="https://github.com/crdroidandroid/android_packages_apps_GlyphAdapter"><b>packages_apps_GlyphAdapter</b><span>Glyph adapter</span></a>
     </div>
   </section>
 
